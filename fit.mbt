@@ -3,12 +3,13 @@
 
 ///|
 /// 线性拟合结果。
+#derive(Debug)
 pub struct LinearFit {
   slope : Double
   intercept : Double
   r_squared : Double
   residuals : Array[Double]
-} derive(Debug)
+}
 
 ///|
 /// 对等长数据 (xs, ys) 做最小二乘线性拟合。

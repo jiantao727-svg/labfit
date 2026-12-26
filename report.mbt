@@ -5,7 +5,7 @@
 ///|
 /// 生成两列数据的 Markdown 表格。
 pub fn markdown_table(data : XYData) -> String {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_string("| \{data.x_name} | \{data.y_name} |\n")
   sb.write_string("| --- | --- |\n")
   for i = 0; i < data.xs.length(); i = i + 1 {
@@ -27,7 +27,7 @@ pub fn fit_summary(fit : LinearFit, x_name : String, y_name : String) -> String 
 /// 生成完整报告片段：数据表 + 拟合结果。
 /// 拟合失败（数据不足）时只输出数据表。
 pub fn markdown_report(data : XYData) -> String {
-  let sb = StringBuilder::new()
+  let sb = StringBuilder()
   sb.write_string(markdown_table(data))
   sb.write_string("\n")
   match linear_fit(data.xs, data.ys) {
