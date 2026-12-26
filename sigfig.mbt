@@ -27,7 +27,8 @@ pub fn round_sig(x : Double, n : Int) -> Double {
   } else {
     floored + 1.0 // 保留位为奇数则进位
   }
-  sign * rounded * scale
+  // 清除浮点尾巴：再按 10 位小数修约一次
+  round_places(sign * rounded * scale, 10)
 }
 
 ///|
