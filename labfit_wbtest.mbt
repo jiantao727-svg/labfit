@@ -61,3 +61,63 @@ test "markdown_report contains table and fit" {
   assert_true(report.contains("| x | y |"))
   assert_true(report.contains("R² = 1"))
 }
+
+///|
+test "round_sig tiny and large magnitudes" {
+  // 极小量级不能被清理成 0
+  assert_true(approx(round_sig(1.234e-12, 2), 1.2e-12))
+  assert_true(approx(round_sig(9.876e-9, 3), 9.88e-9))
+  // 大量级与负数
+  assert_true(approx(round_sig(123456.0, 3), 123000.0))
+  assert_true(approx(round_sig(-2.5, 1), -2.0))
+  assert_true(approx(round_sig(-3.5, 1), -4.0))
+  assert_true(approx(round_sig(0.0, 3), 0.0))
+}
+
+///|
+test "fit_summary negative intercept sign" {
+  let data = parse_xy_csv("T/K,p/kPa\n293.15,2.34\n303.15,4.24\n313.15,7.38\n323.15,12.35\n333.15,19.94\n")
+  let report = markdown_report(data)
+  assert_true(report.contains("- 126.4"))
+  assert_true(!report.contains("+ -"))
+}
+
+///|
+test "parse_xy_csv counts skipped rows" {
+  let data = parse_xy_csv("x,y\n0,1\nbad,row\n1,3\n2\n3,7\n")
+  assert_eq(data.xs.length(), 3)
+  assert_eq(data.skipped_rows, 2)
+}
+
+///|
+test "parse_xy_csv separators and no header" {
+  let tsv = parse_xy_csv("0\t1.5\n1\t2.5\n")
+  assert_eq(tsv.xs.length(), 2)
+  assert_eq(tsv.skipped_rows, 0)
+  let semi = parse_xy_csv("x;y\n0;1\n1;3\n")
+  assert_eq(semi.x_name, "x")
+  assert_eq(semi.ys.length(), 2)
+  let empty = parse_xy_csv("")
+  assert_eq(empty.xs.length(), 0)
+  assert_eq(empty.skipped_rows, 0)
+}
+
+///|
+test "markdown_table preserves significant figures" {
+  let data = parse_xy_csv("T/K,p/kPa\n293.15,2.340\n303.15,4.240\n")
+  let table = markdown_table(data)
+  assert_true(table.contains("| 293.15 | 2.340 |"))
+  assert_true(table.contains("| 303.15 | 4.240 |"))
+}
+
+///|
+test "stats and uncertainty edge cases" {
+  assert_true(approx(sample_std([5.0]), 0.0))
+  assert_true(approx(range([]), 0.0))
+  assert_true(approx(type_a_uncertainty([5.0]), 0.0))
+  assert_true(approx(relative_error_percent(1.0, 0.0), 0.0))
+  assert_true(approx(combined_uncertainty([]), 0.0))
+  let (v, u) = format_result(9.8123, 0.0)
+  assert_true(approx(v, 9.8123))
+  assert_true(approx(u, 0.0))
+}

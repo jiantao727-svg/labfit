@@ -34,7 +34,7 @@ MIT
 | `combined_uncertainty(us)` / `expanded_uncertainty(u)` | 合成/扩展不确定度 |
 | `relative_error_percent(m, r)` | 相对误差（%） |
 | `format_result(value, u)` | 测量结果表述修约 |
-| `parse_xy_csv(text)` | CSV/TSV 两列数据导入 |
+| `parse_xy_csv(text)` | CSV/TSV 两列数据导入，无法解析的行计入 `skipped_rows`，原始数值文本保留在 `x_raw`/`y_raw` |
 | `markdown_report(data)` | Markdown 数据表 + 拟合结果 |
 
 ## 使用场景

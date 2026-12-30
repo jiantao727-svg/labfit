@@ -8,8 +8,24 @@ pub fn markdown_table(data : XYData) -> String {
   let sb = StringBuilder()
   sb.write_string("| \{data.x_name} | \{data.y_name} |\n")
   sb.write_string("| --- | --- |\n")
-  for i = 0; i < data.xs.length(); i = i + 1 {
-    sb.write_string("| \{data.xs[i]} | \{data.ys[i]} |\n")
+  let n = if data.xs.length() < data.ys.length() {
+    data.xs.length()
+  } else {
+    data.ys.length()
+  }
+  for i = 0; i < n; i = i + 1 {
+    // 优先输出原始文本，保留 2.340 这类有效数字写法。
+    let x_text = if i < data.x_raw.length() {
+      data.x_raw[i]
+    } else {
+      "\{data.xs[i]}"
+    }
+    let y_text = if i < data.y_raw.length() {
+      data.y_raw[i]
+    } else {
+      "\{data.ys[i]}"
+    }
+    sb.write_string("| \{x_text} | \{y_text} |\n")
   }
   sb.to_string()
 }
@@ -20,7 +36,8 @@ pub fn fit_summary(fit : LinearFit, x_name : String, y_name : String) -> String 
   let slope = round_sig(fit.slope, 4)
   let intercept = round_sig(fit.intercept, 4)
   let r2 = round_places(fit.r_squared, 4)
-  "线性拟合结果：\{y_name} = \{slope} * \{x_name} + \{intercept}，决定系数 R² = \{r2}。"
+  let sign = if intercept < 0.0 { "-" } else { "+" }
+  "线性拟合结果：\{y_name} = \{slope} * \{x_name} \{sign} \{intercept.abs()}，决定系数 R² = \{r2}。"
 }
 
 ///|
